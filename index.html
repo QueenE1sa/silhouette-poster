@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>剪影海报 · Silhouette</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <symbol id="undo" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 6 6v3"/></symbol>
+ <symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 0 2-5L3 8m0-5v5h5"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+ <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.4 9.2a2.7 2.7 0 1 1 4.5 2c-1 .8-1.9 1.1-1.9 2.3M12 16.6v.1"/></symbol>
+ <symbol id="brush" viewBox="0 0 24 24"><path d="M11.8 16.2 20.6 5a1.8 1.8 0 0 0-2.5-2.3L7.8 12.4M11.4 16.4c0-4.1-5.7-5.8-6.6-.7-.3 1.9-1.4 2.9-2.8 3.6 4.7 2.1 9.4 1.2 9.4-2.9Z"/></symbol>
+ <symbol id="swap" viewBox="0 0 24 24"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m4-4-4 4-4-4"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" stroke-width="2.7"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+ <symbol id="pic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="m21 16-5-5-9 9"/></symbol>
+ <symbol id="split" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M4 12h16"/></symbol>
+ <symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+ <symbol id="move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></symbol>
+ <symbol id="icon-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 12 12h3l-3-3M3 18h3c2 0 3-1 4-3m4-7c1-1 2-2 4-2h3m-3-3 3 3-3 3m3 9-3 3"/></symbol>
+</defs>
+</svg>
+<header class="bar">
+ <div class="brand">
+ <svg viewBox="0 0 38 38" class="mark" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0H38V19H0ZM11 19a8 8 0 0 1 16 0Z"/><path fill="currentColor" d="M11 19a8 8 0 0 0 16 0ZM0 32h38v6H0z"/></svg>
+ <h1>剪影海报</h1><span>Silhouette</span></div>
+ <nav class="actions">
+ <button id="helpBtn" class="icon" title="使用说明" aria-label="使用说明"><svg><use href="#icon-help"/></svg></button>
+ <i></i>
+ <button class="icon" id="undoBtn" aria-label="撤销" title="撤销 ⌘/Ctrl Z"><svg><use href="#undo"/></svg></button>
+ <button class="icon" id="redoBtn" aria-label="重做" title="重做 ⇧ ⌘/Ctrl Z"><svg class="mirror"><use href="#undo"/></svg></button>
+ <button class="icon" id="resetBtn" title="恢复初始设置，可撤销" aria-label="恢复初始设置"><svg><use href="#reset"/></svg></button>
+ <button class="primary" id="exportBtn"><svg><use href="#download"/></svg>导出<span>作品</span></button>
+ </nav>
+</header>
+<main>
+ <div class="stage" id="stage">
+  <div class="stageTop">
+    <div class="tabs seg" data-key="view">
+     <button data-val="poster" aria-pressed="true">海报</button>
+     <button data-val="source">原图</button>
+    </div>
+    <button class="float" id="retouch"><svg><use href="#brush"/></svg>修整选区</button>
+  </div>
+  <div id="viewport">
+    <div id="paper"><canvas id="art" aria-label="剪影海报，可分别拖动主体和照片调整位置"></canvas></div>
+  </div>
+  <div class="stageFoot">
+   <small id="dimensions"></small>
+   <div class="float zoom"><button class="icon" id="shrink" aria-label="缩小预览"><svg><use href="#minus"/></svg></button><button id="fitBtn" title="适应窗口">100%</button><button id="enlarge" class="icon" aria-label="放大预览"><svg><use href="#plus"/></svg></button><i></i><button class="icon" id="fullBtn" title="全屏预览" aria-label="全屏预览"><svg><use href="#fit"/></svg></button></div>
+   <span class="hint"><svg><use href="#move"/></svg>拖动画面调整位置</span>
+  </div>
+  <button id="closeFull" class="icon float" aria-label="退出全屏" hidden><svg><use href="#close"/></svg></button>
+ </div>
+ <aside id="panel">
+  <section class="photo">
+   <div class="between"><h2>照片</h2><div class="photoButtons"><button class="textBtn" id="openStyles"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>风格预设</button><button id="example" class="textBtn"><svg><use href="#pic"/></svg>示例照片</button></div></div>
+   <button id="pick">
+    <canvas id="thumb" width="122" height="96"></canvas>
+    <span><b>导入照片</b><small>自动抠图 · 支持拖入或粘贴</small></span>
+    <svg><use href="#upload"/></svg>
+   </button>
+   <input type="file" id="file" accept="image/*" hidden>
+   <div class="manualRow"><button id="manualBtn" aria-haspopup="dialog"><svg><use href="#brush"/></svg>手动抠图<small id="manualInfo">原图 + 已抠主体</small><svg><use href="#down"/></svg></button><button id="autoAgain" class="textBtn" hidden>自动重抠</button></div>
+  </section>
+  <section>
+   <div class="between"><h2>画面布局</h2>
+    <div class="select"><select id="ratio" title="画布比例" aria-label="画布比例">
+     <option value="3:4">竖版 3 : 4</option><option value="2:3">竖版 2 : 3</option><option value="4:5">竖版 4 : 5</option><option value="9:16">竖版 9 : 16</option><option value="1:1">方形 1 : 1</option><option value="4:3">横版 4 : 3</option><option value="3:2">横版 3 : 2</option><option value="16:9">横版 16 : 9</option><option value="original">跟随照片</option>
+    </select><svg><use href="#down"/></svg></div>
+   </div>
+   <div class="row">
+    <div class="seg" data-key="layout"><button data-val="rows"><svg><use href="#split"/></svg>上下</button><button data-val="cols"><svg class="rot"><use href="#split"/></svg>左右</button><button data-val="one"><svg><use href="#pic"/></svg>单幅</button></div>
+    <button id="swapBtn" aria-label="对调画面" title="对调主体和剪影" class="box"><svg><use href="#swap"/></svg></button>
+   </div>
+   <label class="slide"><span>主体大小</span><input type="range" id="scale" min="15" max="270"><output></output></label>
+   <label class="slide"><span>照片缩放</span><input type="range" id="crop" min="100" max="380"><output></output></label>
+  </section>
+  <section>
+   <div class="between"><h2>剪影颜色</h2><label class="hex"><span id="colorChip"></span><input type="color" id="color" aria-label="选择剪影颜色"><input id="hexText" spellcheck="false" maxlength="7" aria-label="十六进制色值"></label></div>
+   <div id="swatches" class="swatches"></div>
+  </section>
+  <section>
+   <div class="between"><h2 id="effectsTitle">主体效果</h2><button id="center" class="textBtn"><svg><use href="#focus"/></svg>位置复原</button></div>
+   <div class="seg" data-key="effect">
+   <button data-val="photo">原色</button><button data-val="dots">圆点</button><button data-val="squares">方块</button></div>
+   <label class="slide" id="dotsRow" hidden><span>颗粒大小</span><input type="range" id="dot" min="5" max="40"><output></output></label>
+  </section>
+  <section class="filmSection">
+   <h2><button type="button" id="film" aria-pressed="false" aria-expanded="false" aria-controls="filmSettings" title="为主体和背景照片加入暖色、柔和暗角与胶片颗粒">复古胶片<span class="filmSwitch" aria-hidden="true"></span></button></h2>
+   <div id="filmSettings" hidden>
+    <label class="slide"><span>滤镜强度</span><input type="range" id="filmAmount" min="0" max="100" value="75"><output></output></label>
+    <label class="slide"><span>胶片颗粒</span><input type="range" id="filmGrain" min="0" max="100" value="50"><output></output></label>
+   </div>
+  </section>
+  <section class="typography">
+   <div class="between"><h2>文字排版</h2><button class="textBtn" id="shuffle"><svg><use href="#icon-shuffle"/></svg>换一组</button></div>
+   <div class="seg" data-key="text"><button data-val="sides">两侧</button><button data-val="seam">分界线</button><button data-val="none">无文字</button></div>
+   <div id="captionBox">
+    <div class="captions"><textarea aria-label="左侧文字" id="caption1" maxlength="170" rows="2" spellcheck="false"></textarea><textarea aria-label="右侧文字" id="caption2" maxlength="170" rows="2" spellcheck="false"></textarea></div>
+    <div class="typeRow">
+     <label class="slide"><span>字号</span><input type="range" id="size" min="8" max="42"><output></output></label>
+     <div class="typeTools"><button id="bold" aria-label="粗体" title="粗体">B</button><label id="inkChip" title="文字颜色"><input type="color" id="ink" aria-label="文字颜色"></label><button id="auto" title="根据底色自动对比">自动</button></div>
+    </div>
+   </div>
+  </section>
+ </aside>
+</main>
+<dialog id="pair" aria-labelledby="pairTitle">
+ <div class="editTop between"><h2 id="pairTitle">手动抠图</h2><div class="row"><button class="box cancel">取消</button><button id="pairApply" class="primary" disabled>生成海报</button></div></div>
+ <div class="pairGrid">
+  <div class="pairLeft">
+   <div id="pairViewport"><canvas id="pairCanvas" tabindex="0" aria-label="拖动或按方向键调整主体位置"></canvas></div>
+   <div class="pairBar"><div class="seg" id="pairViews"><button data-preview="red" aria-pressed="true">选区对齐</button><button data-preview="cutout">抠图预览</button><button data-preview="result">剪影预览</button></div></div>
+  </div>
+  <div class="pairControls">
+   <div class="fileTitle"><b>01　原图</b><small>用作背景</small></div>
+   <button id="pickOriginal" class="pairFile" data-which="original"><canvas id="originalPreview" width="116" height="96"></canvas><span><b>上传原图</b><small id="originalName">JPG、PNG、WebP</small></span><svg><use href="#upload"/></svg></button>
+   <input id="pairOriginal" type="file" accept="image/*" hidden>
+   <div class="fileTitle"><b>02　已抠主体</b><small>保留透明边缘</small></div>
+   <button id="pickLayer" class="pairFile" data-which="layer"><canvas id="layerPreview" width="116" height="96"></canvas><span><b>上传抠图文件</b><small id="layerName">透明 PNG 或黑白蒙版</small></span><svg><use href="#upload"/></svg></button>
+   <input id="pairLayer" type="file" accept="image/*" hidden>
+   <label id="inverseRow" hidden><input type="checkbox" id="inverseMask">反转蒙版，保留黑色部分</label>
+   <div class="pairStatus" id="pairStatus" role="status"></div>
+   <div id="pairTransform" hidden>
+    <div class="between"><b>位置与大小</b><button id="pairRecenter" class="textBtn"><svg><use href="#focus"/></svg>重新对齐</button></div>
+    <label class="slide"><span>缩放</span><input id="pairScale" type="range" min="5" max="400" step="0.5" value="100"><output></output></label>
+    <div class="pairActions"><button class="box" id="pairFit">铺满原图</button><button class="box" id="pairNative">原始尺寸</button></div>
+    <small class="pairHint">拖动预览中的主体，滚轮缩放。点击预览后可用方向键微调位置。</small>
+   </div>
+   <button id="paintFromScratch" class="box"><svg><use href="#brush"/></svg>直接在原图上手绘选区</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="styles" class="popup">
+ <div class="between"><h2>风格预设</h2><button class="icon cancel" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+ <div id="styleList"></div>
+ <p>使用当前的照片、选区和文案。点击样式套用 3∶4 上下拼版，随时可以撤销。</p>
+</dialog>
+<dialog id="export" class="popup">
+ <div class="between"><h2>导出作品</h2><button class="icon cancel" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+ <div id="exportPreview"><canvas id="exportThumb"></canvas></div>
+ <label>导出内容<select id="part"><option value="poster">完整海报</option><option value="cut">主体排版</option><option value="scene">剪影场景</option><option value="subject">透明主体 · PNG</option><option value="shadow">透明剪影 · PNG</option><option value="mask">黑白蒙版 · PNG</option></select></label>
+ <div class="dual">
+  <label>格式<select id="format"><option value="png">PNG</option><option value="jpeg">JPG</option></select></label>
+  <label>尺寸<select id="outputSize"><option value="1">标准 1×</option><option value="2" selected>高清 2×</option><option value="3">超清 3×</option></select></label>
+ </div>
+ <div class="between"><small id="outDimensions"></small><button id="saveBtn" class="primary"><svg><use href="#download"/></svg>保存图片</button></div>
+</dialog>
+<dialog id="editor">
+ <div class="editTop between"><h2 id="editTitle">修整选区</h2><div class="row"><button id="editCancel" class="box">取消</button><button id="editDone" class="primary"><svg><use href="#check"/></svg>应用</button></div></div>
+ <div id="editView"><canvas id="editCanvas" aria-label="画笔局部调整主体选区"></canvas><span id="cursor"></span></div>
+ <div class="editFoot">
+ <div class="row">
+  <div class="seg" id="brushes"><button data-brush="add">＋ 保留</button><button data-brush="erase">− 擦除</button><button data-brush="pan">移动</button></div>
+  <button id="stepBack" class="icon" title="撤销笔画" aria-label="撤销笔画"><svg><use href="#undo"/></svg></button><button class="icon" id="stepFwd" aria-label="重做笔画" title="重做笔画"><svg class="mirror"><use href="#undo"/></svg></button>
+  <button class="textBtn" id="restoreMask">还原</button>
+  <label class="check"><input type="checkbox" id="showMask">黑白预览</label>
+ </div>
+ <div class="brushSettings">
+ <label class="slide"><span>笔刷</span><input id="brushSize" type="range" min="2" max="160" value="32"><output></output></label>
+ <label class="slide"><span>选区范围</span><input id="threshold" type="range" min="1" max="99"><output></output></label>
+ <label class="slide"><span>羽化</span><input id="soft" type="range" min="0" max="18"><output></output></label>
+ <label class="slide"><span>放大</span><input id="mag" type="range" min="100" max="600"><output></output></label>
+ </div></div>
+</dialog>
+<dialog id="help" class="popup">
+ <div class="between"><h2>制作剪影海报</h2><button class="icon cancel" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+ <p>导入一张照片，工具会在本机提取主体。单击「修整选区」可用画笔保留或擦除局部，红色覆盖表示保留范围。</p>
+ <p>已有抠图文件时，点「手动抠图」分别上传原图和透明主体或黑白蒙版。确认红色区域与人物重合后点「生成海报」。也可以直接在原图上手绘选区。</p>
+ <p>点「风格预设」可预览不同样式。在海报里分别拖动主体和背景照片，双击可复原位置。选择「单幅」后，点对调按钮可在两种画面间切换。</p>
+ <p>剪影和纯色背景共用同一个颜色。选择圆点或方块可改变颗粒大小，文字支持直接输入和换行。</p>
+ <p>开启「复古胶片」后，主体和背景照片会一起着色。将胶片颗粒调至 0% 可以只保留色调和暗角。再次点击开关可对照原效果。</p>
+ <p>按住空格对照原图。放大预览时按住空格拖动可平移。导出时可单独保存透明主体、纯色剪影或黑白蒙版。</p>
+ <button class="primary cancel">知道了</button>
+</dialog>
+<dialog id="examples" class="popup"><div class="between"><h2>示例照片</h2><button class="icon cancel" aria-label="关闭"><svg><use href="#close"/></svg></button></div><div id="sampleList"></div></dialog>
+<div id="drop" hidden>松开，导入照片</div>
+<div id="loading" hidden><div><span class="spin"></span><b id="progress" role="status">正在提取主体</b><button class="textBtn" id="cancelLoad">取消</button></div></div>
+<div id="toast" role="status" hidden></div>
+<script src="./engine/segment.js"></script>
+<script src="./matte.js"></script>
+<script src="./enhance.js"></script>
+<script src="./align.js"></script>
+<script src="./manual.js"></script>
+<script src="./samples.js"></script>
+<script src="./app.js"></script>
+</body></html>
